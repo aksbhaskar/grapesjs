@@ -87,6 +87,24 @@ describe('HtmlGenerator', () => {
     expect(obj.build(m1, { cleanId: true, em })).toEqual(`<article id="i11"></article>`);
   });
 
+  test('cleanId keeps generated IDs referenced by CSS and refreshes them on each build', () => {
+    const article = comp.get('components').add({ tagName: 'article' });
+    const aside = comp.get('components').add({ tagName: 'aside' });
+    em.Css.setIdRule(article.getId(), { color: 'red' });
+    const options = {
+      cleanId: true,
+      em,
+      attributes: (model, attrs) => ({ ...attrs, id: model.getId() }),
+    };
+
+    expect(obj.build(comp, options)).toEqual(`<div><article id="${article.getId()}"></article><aside></aside></div>`);
+
+    em.Css.setIdRule(aside.getId(), { color: 'blue' });
+    expect(obj.build(comp, options)).toEqual(
+      `<div><article id="${article.getId()}"></article><aside id="${aside.getId()}"></aside></div>`,
+    );
+  });
+
   test('Build correctly component with cleanId is enabled and id is not required ', () => {
     const m1 = comp.get('components').add({
       tagName: 'article',
