@@ -22,3 +22,8 @@ grapesjs-*.tgz
 _index.html
 docs/.vuepress/dist
 dist/
+
+# Local workspace files
+AGENTS.md
+.[Cc]odex/
+settings.local.json

@@ -18,14 +18,16 @@ export default class HTMLGenerator extends Model {
     // Remove unnecessary IDs
     if (opts.cleanId && em) {
       const rules = em.Css.getAll();
-      const idRules = rules
-        .toJSON()
-        .map((rule: any) => {
-          const sels = rule.selectors;
-          const sel = sels && sels.length === 1 && sels.models[0];
-          return sel && sel.isId() && sel.get('name');
-        })
-        .filter(Boolean);
+      const idRules = new Set(
+        rules
+          .toJSON()
+          .map((rule: any) => {
+            const sels = rule.selectors;
+            const sel = sels && sels.length === 1 && sels.models[0];
+            return sel && sel.isId() && sel.get('name');
+          })
+          .filter(Boolean),
+      );
 
       const attributes = htmlOpts.attributes;
       htmlOpts.attributes = (mod, attrs) => {
@@ -37,7 +39,7 @@ export default class HTMLGenerator extends Model {
           !mod.get('script') && // if the component has script, we have to leave the ID
           !mod.get('script-export') && // if the component has script, we have to leave the ID
           !mod.get('attributes')!.id && // id is not intentionally in attributes
-          idRules.indexOf(id) < 0 // we shouldn't have any rule with this ID
+          !idRules.has(id) // we shouldn't have any rule with this ID
         ) {
           delete attrs.id;
         }
